@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlitchLab</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header con controles principales -->
+    <header class="header">
+        <div class="header-container">
+            <h1 class="title">GlitchLab</h1>
+            <div class="main-controls">
+                <button class="btn btn-primary" id="loadBtn">
+                    <span class="btn-icon">📁</span>
+                    Cargar Imagen
+                </button>
+                <button class="btn btn-secondary" id="resetBtn" disabled>
+                    <span class="btn-icon">↻</span>
+                    Reset (R)
+                </button>
+                <button class="btn btn-accent" id="randomBtn" disabled>
+                    <span class="btn-icon">🎲</span>
+                    Random
+                </button>
+                <button class="btn btn-success" id="downloadBtn" disabled>
+                    <span class="btn-icon">💾</span>
+                    Descargar (D)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- Área de carga -->
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-content">
+                <div class="upload-icon">📷</div>
+                <p class="upload-text">Arrastra una imagen aquí o haz clic en "Cargar Imagen"</p>
+                <p class="upload-hint">JPG, PNG, WebP • Máx. 10MB</p>
+            </div>
+        </div>
+
+        <!-- Canvas container -->
+        <div class="canvas-container" id="canvasContainer" style="display: none;">
+            <canvas id="mainCanvas"></canvas>
+        </div>
+
+        <!-- Panel de controles -->
+        <aside class="controls-panel" id="controlsPanel" style="display: none;">
+            
+
+            <!-- Filtros Lofi -->
+            <section class="filter-section">
+                <h3 class="section-title">Lofi Effects</h3>
+                
+                <div class="control-group">
+                    <label for="brightness" class="control-label">Brightness</label>
+                    <input type="range" id="brightness" class="slider" min="0" max="200" value="100" step="1">
+                    <span class="control-value">100</span>
+                </div>
+
+                <div class="control-group">
+                    <label for="contrast" class="control-label">Contrast</label>
+                    <input type="range" id="contrast" class="slider" min="0" max="200" value="100" step="1">
+                    <span class="control-value">100</span>
+                </div>
+
+                <div class="control-group">
+                    <label for="saturation" class="control-label">Saturation</label>
+                    <input type="range" id="saturation" class="slider" min="0" max="200" value="100" step="1">
+                    <span class="control-value">100</span>
+                </div>
+
+                <div class="control-group">
+                    <label for="temperature" class="control-label">Temperature</label>
+                    <input type="range" id="temperature" class="slider" min="-100" max="100" value="0" step="1">
+                    <span class="control-value">0</span>
+                </div>
+
+                <div class="control-group">
+                    <label for="tint" class="control-label">Tint</label>
+                    <input type="range" id="tint" class="slider" min="-100" max="100" value="0" step="1">
+                    <span class="control-value">0</span>
+                </div>
+
+                <div class="control-group">
+                    <label for="fade" class="control-label">Fade</label>
+                    <input type="range" id="fade" class="slider" min="0" max="100" value="0" step="1">
+                    <span class="control-value">0</span>
+                </div>
+
+                <div class="control-group">
+                    <label for="grain" class="control-label">Grain</label>
+                    <input type="range" id="grain" class="slider" min="0" max="100" value="0" step="1">
+                    <span class="control-value">0</span>
+                </div>
+
+                <div class="control-group">
+                    <label for="vignette" class="control-label">Vignette</label>
+                    <input type="range" id="vignette" class="slider" min="0" max="100" value="0" step="1">
+                    <span class="control-value">0</span>
+                </div>
+
+                
+
+                <div class="control-group">
+                    <label for="blur" class="control-label">Soft Blur</label>
+                    <input type="range" id="blur" class="slider" min="0" max="10" value="0" step="1">
+                    <span class="control-value">0</span>
+                </div>
+
+                <div class="control-group">
+                    <label for="lightLeak" class="control-label">Light Leak</label>
+                    <input type="range" id="lightLeak" class="slider" min="0" max="100" value="0" step="1">
+                    <span class="control-value">0</span>
+                </div>
+
+                <div class="control-group">
+                    <label for="lightLeakAngle" class="control-label">Light Leak Angle</label>
+                    <input type="range" id="lightLeakAngle" class="slider" min="0" max="360" value="45" step="1">
+                    <span class="control-value">45</span>
+                </div>
+            </section>
+
+            <!-- Efectos Glitch -->
+            <section class="filter-section">
+                <h3 class="section-title">Glitch Effects</h3>
+                
+                <div class="control-group">
+                    <label for="rgbSplit" class="control-label">RGB Split</label>
+                    <input type="range" id="rgbSplit" class="slider" min="0" max="20" value="0" step="1">
+                    <span class="control-value">0</span>
+                </div>
+
+                <div class="control-group">
+                    <label for="scanlines" class="control-label">Scanlines</label>
+                    <input type="range" id="scanlines" class="slider" min="0" max="100" value="0" step="1">
+                    <span class="control-value">0</span>
+                </div>
+
+                <div class="control-group">
+                    <label for="sliceShift" class="control-label">Slice Shift</label>
+                    <input type="range" id="sliceShift" class="slider" min="0" max="100" value="0" step="1">
+                    <span class="control-value">0</span>
+                </div>
+
+                <div class="control-group">
+                    <label for="sliceFreq" class="control-label">Slice Frequency</label>
+                    <input type="range" id="sliceFreq" class="slider" min="10" max="200" value="50" step="1">
+                    <span class="control-value">50</span>
+                </div>
+
+                <div class="control-group">
+                    <label for="datablending" class="control-label">Datablending</label>
+                    <input type="range" id="datablending" class="slider" min="0" max="100" value="0" step="1">
+                    <span class="control-value">0</span>
+                </div>
+            </section>
+
+            <!-- Controles de exportación -->
+            <section class="filter-section">
+                <h3 class="section-title">Export Settings</h3>
+                
+                <div class="control-group">
+                    <label for="exportFormat" class="control-label">Format</label>
+                    <select id="exportFormat" class="select">
+                        <option value="png">PNG (Transparente)</option>
+                        <option value="jpeg">JPEG</option>
+                    </select>
+                </div>
+
+                <div class="control-group" id="qualityGroup" style="display: none !important;">
+                    <label for="quality" class="control-label">Quality</label>
+                    <input type="range" id="quality" class="slider" min="0.1" max="1" value="0.8" step="0.1">
+                    <span class="control-value">0.8</span>
+                </div>
+            </section>
+        </aside>
+    </main>
+
+    <!-- Input oculto para selección de archivos -->
+    <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" style="display: none;">
+
+    <!-- Área de mensajes -->
+    <div class="messages" id="messages" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
