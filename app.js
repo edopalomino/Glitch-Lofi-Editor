@@ -512,6 +512,8 @@ function applyDatablending(width, height, intensity) {
 
     for (let y = 0; y < height; y += blockSize) {
         for (let x = 0; x < width; x += blockSize) {
+            // Solo aplicar el efecto en un 30% de los bloques
+            if (Math.random() > 0.3) continue;
             const offsetX = Math.floor((Math.random() - 0.5) * blockSize);
             const offsetY = Math.floor((Math.random() - 0.5) * blockSize);
 
@@ -721,71 +723,45 @@ async function downloadImage() {
     }
 }
 
-async function corruptAndDownloadImage() {
-    if (!state.originalImage) {
+async function corruptBlobAndDownload(blob, filename) {
+    const arrayBuffer = await blob.arrayBuffer();
+    const uint8 = new Uint8Array(arrayBuffer);
+
+    // No tocar los primeros 200 ni los últimos 100 bytes
+    const start = 200;
+    const end = uint8.length - 100;
+    if (end <= start) {
+        // Imagen demasiado pequeña para corromper
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
         return;
     }
 
-    try {
-        const format = document.getElementById('exportFormat').value;
-        const quality = parseFloat(document.getElementById('quality').value);
-
-        // Obtener los datos del canvas
-        const imageData = state.ctx.getImageData(0, 0, state.canvas.width, state.canvas.height);
-        const data = imageData.data;
-
-        // Introducir corrupción más notoria en los datos de la imagen
-        const blockSize = 10; // Tamaño de los bloques de píxeles corruptos
-        for (let y = 0; y < state.canvas.height; y += blockSize) {
-            for (let x = 0; x < state.canvas.width; x += blockSize) {
-                if (Math.random() < 0.3) { // 30% de probabilidad de corrupción por bloque
-                    const randomColor = [
-                        Math.random() * 255, // Red
-                        Math.random() * 255, // Green
-                        Math.random() * 255  // Blue
-                    ];
-
-                    for (let by = 0; by < blockSize; by++) {
-                        for (let bx = 0; bx < blockSize; bx++) {
-                            const px = x + bx;
-                            const py = y + by;
-
-                            if (px < state.canvas.width && py < state.canvas.height) {
-                                const index = (py * state.canvas.width + px) * 4;
-                                data[index] = randomColor[0];     // Red
-                                data[index + 1] = randomColor[1]; // Green
-                                data[index + 2] = randomColor[2]; // Blue
-                            }
-                        }
-                    }
-                }
-            }
+    // Corromper 1% de los bytes en bloques de 2-8 bytes
+    const corruptionCount = Math.max(1, Math.floor((end - start) * 0.01));
+    for (let i = 0; i < corruptionCount; i++) {
+        const blockStart = Math.floor(Math.random() * (end - start)) + start;
+        const blockSize = Math.floor(Math.random() * 7) + 2; // 2 a 8 bytes
+        for (let j = 0; j < blockSize && blockStart + j < end; j++) {
+            uint8[blockStart + j] = Math.floor(Math.random() * 256);
         }
-
-        // Volver a dibujar los datos corruptos en el canvas
-        state.ctx.putImageData(imageData, 0, 0);
-
-        // Convertir el canvas a un blob y descargarlo
-        state.canvas.toBlob((blob) => {
-            if (blob) {
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = `lofi-corrupt-${Date.now()}.${format}`;
-
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-
-                // Limpiar URL después de un tiempo
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-            }
-        }, format === 'jpeg' ? 'image/jpeg' : 'image/png', 
-           format === 'jpeg' ? quality : undefined);
-
-    } catch (error) {
-        console.error('Error al descargar con corrupción:', error);
     }
+
+    const corruptedBlob = new Blob([uint8], { type: blob.type });
+    const url = URL.createObjectURL(corruptedBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // Utilidad para throttling
